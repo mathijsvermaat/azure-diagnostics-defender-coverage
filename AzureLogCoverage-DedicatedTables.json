@@ -1097,7 +1097,7 @@
           {
             "type": 1,
             "content": {
-              "json": "### 🗂️ Supported Resources and Evidence\r\n\r\nThe main resource inventory deliberately covers the following **18 resource types across ten workload plans**, rather than every Azure resource that can emit logs. Only resource types present in the selected scope appear in the picker. PaaS rows check AzureDiagnostics alongside their supported dedicated sources. The Servers row uses guest security-event sources instead; AzureDiagnostics or heartbeat alone cannot satisfy it.\r\n\r\n| Supported resource types | Defender workload plan | Log evidence checked |\r\n|---|---|---|\r\n| Server protection (Azure VMs); Server protection (Arc) | Servers | Windows: SecurityEvent only. Linux: Syslog where Facility is auth or authpriv. WindowsEvent and Event do not count. Only records attributed to the machine resource ID count. |\r\n| Storage accounts | Storage | AzureDiagnostics plus StorageBlobLogs, StorageFileLogs, StorageQueueLogs, and StorageTableLogs. |\r\n| Key Vault | Key Vault | AzureDiagnostics plus AZKVAuditLogs and AZKVPolicyEvaluationDetailsLogs. Audit/access signals are identified separately. |\r\n| App Service apps; App Service slots | App Service | AzureDiagnostics plus supported App Service logs, FunctionAppLogs, and LogicAppWorkflowRuntime. Apps include Function Apps and Logic Apps Standard. |\r\n| Kubernetes (AKS); Arc-enabled Kubernetes; Container Registry | Containers | AzureDiagnostics, AKSAudit, AKSAuditAdmin, AKSControlPlane, ContainerLog/ContainerLogV2, and registry login/repository events. Arc workload evidence must be attributable to its resource ID; Arc control-plane auditing is not assessed. |\r\n| SQL servers; SQL databases; SQL Managed Instances; SQL MI databases | Azure SQL Databases | AzureDiagnostics, including SQLSecurityAuditEvents where observed. Parent and database resources are assessed separately. |\r\n| MySQL Flexible Server; PostgreSQL Flexible Server | Open-Source Relational Databases | AzureDiagnostics plus supported MySQL audit/slow logs and PostgreSQL server, query-store, and statistics tables. Server logs alone do not establish pgAudit coverage. |\r\n| Cosmos DB | Azure Cosmos DB | AzureDiagnostics plus supported CDB request, query-runtime, partition, and control-plane tables. Statistics alone do not prove auditing. |\r\n| API Management | APIs | AzureDiagnostics plus gateway, WebSocket, developer-portal audit, LLM, and MCP tables. Service-level evidence does not establish coverage of every API. |\r\n| AI Services / OpenAI | AI Services | AzureDiagnostics for accounts of kind OpenAI or AIServices. Metadata does not establish prompt/response capture or model protection. |\r\n\r\n> 🖥️ **Server collection:** use [Windows Security Events via AMA](https://learn.microsoft.com/azure/sentinel/connect-windows-security-events) and [Syslog via AMA](https://learn.microsoft.com/azure/azure-monitor/vm/data-collection-syslog) with appropriate DCRs. PaaS diagnostic-settings links are intentionally blank for server rows. This workbook does not enable agents, DCRs, or protection.\r\n\r\n**Server filters:** Azure VMs are native `Microsoft.Compute/virtualMachines` resources; Arc machines are `Microsoft.HybridCompute/machines` resources connected through Azure Arc, typically from on-premises or other clouds. These are separate inventories, not different protection levels. Both use the same evidence rules and the `VirtualMachines` Defender plan key in each resource's subscription. Select both to assess both inventories.\r\n\r\n**Server boundaries:** qualifying Windows/Linux evidence is matched to the record's full Azure VM or Arc machine resource ID. Records without that ID are not matched by hostname. Forwarded events may be attributed to a collector; verify event origin before crediting the original host. Host audit completeness, auditd, MDE sensor health, and per-machine protection remain unverified. Non-Arc machines and VM scale-set instances are outside this inventory. Servers P1/P2 configuration does not prove security-event collection or an ingestion-benefit entitlement.\r\n\r\n> ⚠️ **These are resource-family mappings, not eligibility guarantees.** Supported SKUs, regions, hosting models, plan components, resource overrides, exclusions, API onboarding, and sensor health need separate verification. Registry scanning can also be available through CSPM.\r\n\r\n---\r\n\r\n### 🚦 Reading the Comparison\r\n\r\n| Observed logs | Subscription plan | Interpretation |\r\n|---|---|---|\r\n| Yes | Enabled | Both signals present: a workload plan is configured and raw records are available in the assessed scope. This is not a protection-health certification. |\r\n| Yes | Disabled | Raw investigation evidence is present, but the mapped subscription plan is disabled. |\r\n| Not observed | Enabled | A workload plan is configured, but no matching raw records were found in the selected Log Analytics scope. Defender may provide separate evidence outside Log Analytics. |\r\n| Not observed | Disabled | Potential visibility gap in this assessment. Check quiet resources, other destinations, and resource-level settings before concluding that visibility is absent. |\r\n| Either | Unknown | Subscription pricing configuration is missing or unrecognized. Unknown is never treated as Disabled. |\r\n\r\n> 💡 For example, a **Key Vault** with an enabled plan but no observed audit records has a different investigation-evidence position from a vault with both. Neither the plan setting nor a single log record proves complete protection or category coverage.\r\n\r\n---\r\n\r\n### 📊 What the Statistics Count\r\n\r\n- **Common denominator:** each pie counts the same returned supported resource IDs, not log records or every tenant asset.\r\n- **One asset, one contribution:** one asset contributes once, even when it has multiple tables, records, or source workspaces.\r\n- **Resource identity:** database and deployment-slot IDs count separately; only Storage child-service IDs roll up to their account.\r\n- **Three views:** the three pies show both signals, observed logs, and enabled subscription plans; unknown configuration remains explicit.\r\n- **Grid filters:** filtering a detail grid does not change the summary denominator.\r\n- **Assessment scope:** subscription, resource-type, workspace, and lookback selections define the assessment.\r\n\r\n### 🔎 Investigation Details\r\n\r\nThe detail views are ordered **combined coverage**, **log coverage**, then **Defender subscription plans**.\r\n\r\n- **Tables / Categories:** identify the observed sources.\r\n- **Investigation signals:** highlight recognized audit/access evidence; an empty set does not prove that no useful logs exist.\r\n- **Last seen:** latest event timestamp.\r\n- **Records:** not deduplicated across tables or workspaces.\r\n- **Workspaces:** source workspace identifiers, not display names.\r\n\r\n> 🛡️ **Resource protection remains Not verified.**"
+              "json": "### 🗂️ Supported Resources and Evidence\r\n\r\nThe main resource inventory deliberately covers the following **18 resource types across ten workload plans**, rather than every Azure resource that can emit logs. Only resource types present in the selected scope appear in the picker. PaaS rows check AzureDiagnostics alongside their supported dedicated sources. The Servers row uses guest security-event sources instead; AzureDiagnostics or heartbeat alone cannot satisfy it.\r\n\r\n| Supported resource types | Defender workload plan | Log evidence checked |\r\n|---|---|---|\r\n| Server protection (Azure VMs); Server protection (Arc) | Servers | Windows: SecurityEvent only. Linux: Syslog where Facility is auth or authpriv. WindowsEvent and Event do not count. Only records attributed to the machine resource ID count. |\r\n| Storage accounts | Storage | AzureDiagnostics plus StorageBlobLogs, StorageFileLogs, StorageQueueLogs, and StorageTableLogs. |\r\n| Key Vault | Key Vault | AzureDiagnostics plus AZKVAuditLogs and AZKVPolicyEvaluationDetailsLogs. Audit/access signals are identified separately. |\r\n| App Service apps; App Service slots | App Service | AzureDiagnostics plus supported App Service logs, FunctionAppLogs, and LogicAppWorkflowRuntime. Apps include Function Apps and Logic Apps Standard. |\r\n| Kubernetes (AKS); Arc-enabled Kubernetes; Container Registry | Containers | AzureDiagnostics, AKSAudit, AKSAuditAdmin, AKSControlPlane, ContainerLog/ContainerLogV2, and registry login/repository events. Arc workload evidence must be attributable to its resource ID; Arc control-plane auditing is not assessed. |\r\n| SQL servers; SQL databases; SQL Managed Instances; SQL MI databases | Azure SQL Databases | AzureDiagnostics, including SQLSecurityAuditEvents where observed. Parent and database resources are assessed separately. |\r\n| MySQL Flexible Server; PostgreSQL Flexible Server | Open-Source Relational Databases | AzureDiagnostics plus supported MySQL audit/slow logs and PostgreSQL server, query-store, and statistics tables. Server logs alone do not establish pgAudit coverage. |\r\n| Cosmos DB | Azure Cosmos DB | AzureDiagnostics plus supported CDB request, query-runtime, partition, and control-plane tables. Statistics alone do not prove auditing. |\r\n| API Management | APIs | AzureDiagnostics plus gateway, WebSocket, developer-portal audit, LLM, and MCP tables. Service-level evidence does not establish coverage of every API. |\r\n| AI Services / OpenAI | AI Services | AzureDiagnostics for accounts of kind OpenAI or AIServices. Metadata does not establish prompt/response capture or model protection. |\r\n\r\n> 🖥️ **Server collection:** use [Windows Security Events via AMA](https://learn.microsoft.com/azure/sentinel/connect-windows-security-events) and [Syslog via AMA](https://learn.microsoft.com/azure/azure-monitor/vm/data-collection-syslog) with appropriate DCRs. PaaS diagnostic-settings links are intentionally blank for server rows. This workbook does not enable agents, DCRs, or protection.\r\n\r\n**Server filters:** Azure VMs are native `Microsoft.Compute/virtualMachines` resources; Arc machines are `Microsoft.HybridCompute/machines` resources connected through Azure Arc, typically from on-premises or other clouds. These are separate inventories, not different protection levels. Both use the same evidence rules and the `VirtualMachines` Defender plan key in each resource's subscription. Select both to assess both inventories.\r\n\r\n**Server boundaries:** qualifying Windows/Linux evidence is matched to the record's full Azure VM or Arc machine resource ID. Records without that ID are not matched by hostname. Forwarded events may be attributed to a collector; verify event origin before crediting the original host. Host audit completeness, auditd, MDE sensor health, and per-machine protection remain unverified. Non-Arc machines and VM scale-set instances are outside this inventory. Servers P1/P2 configuration does not prove security-event collection or an ingestion-benefit entitlement.\r\n\r\n> ⚠️ **These are resource-family mappings, not eligibility guarantees.** Supported SKUs, regions, hosting models, plan components, resource overrides, exclusions, API onboarding, and sensor health need separate verification. Registry scanning can also be available through CSPM.\r\n\r\n---\r\n\r\n### 🚦 Reading the Comparison\r\n\r\n| Observed logs | Subscription plan | Interpretation |\r\n|---|---|---|\r\n| Yes | Enabled | Both signals present: a workload plan is configured and raw records are available in the assessed scope. This is not a protection-health certification. |\r\n| Yes | Disabled | Raw investigation evidence is present, but the mapped subscription plan is disabled. |\r\n| Not observed | Enabled | A workload plan is configured, but no matching raw records were found in the selected Log Analytics scope. Defender may provide separate evidence outside Log Analytics. |\r\n| Not observed | Disabled | Potential visibility gap in this assessment. Check quiet resources, other destinations, and resource-level settings before concluding that visibility is absent. |\r\n| Either | Unknown | Subscription pricing configuration is missing or unrecognized. Unknown is never treated as Disabled. |\r\n\r\n> 💡 For example, a **Key Vault** with an enabled plan but no observed audit records has a different investigation-evidence position from a vault with both. Neither the plan setting nor a single log record proves complete protection or category coverage.\r\n\r\n---\r\n\r\n### 📊 What the Statistics Count\r\n\r\n- **Common denominator:** each pie counts the same returned supported resource IDs, not log records or every tenant asset.\r\n- **One asset, one contribution:** one asset contributes once, even when it has multiple tables, records, or source workspaces.\r\n- **Resource identity:** database and deployment-slot IDs count separately; only Storage child-service IDs roll up to their account.\r\n- **Three views:** the three pies show both signals, observed logs, and enabled subscription plans; unknown configuration remains explicit.\r\n- **Grid filters:** filtering a detail grid does not change the summary denominator.\r\n- **Assessment scope:** subscription, resource-type, workspace, and lookback selections define the assessment.\r\n\r\n### 🔎 Investigation Details\r\n\r\nThe views are ordered **coverage by workload**, **combined coverage**, **log coverage**, then **Defender subscription plans**.\r\n\r\n- **Tables / Categories:** identify the observed sources.\r\n- **Investigation signals:** highlight recognized audit/access evidence; an empty set does not prove that no useful logs exist.\r\n- **Last seen:** latest event timestamp.\r\n- **Records:** not deduplicated across tables or workspaces.\r\n- **Workspaces:** source workspace identifiers, not display names.\r\n\r\n> 🛡️ **Resource protection remains Not verified.**"
             },
             "styleSettings": {
               "margin": "8px 0",
@@ -1284,6 +1284,202 @@
             },
             "name": "queryDefenderCoveragePie",
             "customWidth": "33"
+          },
+          {
+            "type": 9,
+            "content": {
+              "version": "KqlParameterItem/1.0",
+              "crossComponentResources": [
+                "{parameterWorkspace}"
+              ],
+              "parameters": [
+                {
+                  "id": "c5f0a3e2-8a4d-4f0b-9b8e-2d7c1e6f4a90",
+                  "version": "KqlParameterItem/1.0",
+                  "name": "parameterObservedIds",
+                  "label": "Observed resource IDs",
+                  "type": 2,
+                  "description": "Internal: resource IDs with qualifying log evidence, passed to the Resource Graph workload summary.",
+                  "isRequired": true,
+                  "multiSelect": true,
+                  "quote": "'",
+                  "delimiter": ",",
+                  "query": "let EmptyLogs = datatable(_ResourceId:string, ResourceId:string, Category:string, TimeGenerated:datetime, TenantId:string, Facility:string) [];\r\nlet Observed = materialize(union isfuzzy=true withsource=SourceTable\r\n    EmptyLogs,\r\n    AzureDiagnostics,\r\n    SecurityEvent, Syslog,\r\n    StorageBlobLogs, StorageFileLogs, StorageQueueLogs, StorageTableLogs,\r\n    AZKVAuditLogs, AZKVPolicyEvaluationDetailsLogs,\r\n    PGSQLAutovacuumStats, PGSQLDbTransactionsStats, PGSQLPgBouncer, PGSQLPgStatActivitySessions, PGSQLQueryStoreQueryText, PGSQLQueryStoreRuntime, PGSQLQueryStoreWaits, PGSQLServerLogs,\r\n    MySqlAuditLogs, MySqlSlowLogs,\r\n    AppServiceAppLogs, AppServiceAuditLogs, AppServiceConsoleLogs, AppServiceIPSecAuditLogs, AppServicePlatformLogs, AppServiceHTTPLogs,\r\n    FunctionAppLogs, LogicAppWorkflowRuntime,\r\n    ContainerRegistryLoginEvents, ContainerRegistryRepositoryEvents,\r\n    AKSAudit, AKSAuditAdmin, AKSControlPlane, ContainerLog, ContainerLogV2,\r\n    ApiManagementGatewayLogs, ApiManagementWebSocketConnectionLogs, APIMDevPortalAuditDiagnosticLog, ApiManagementGatewayLlmLog, ApiManagementGatewayMCPLog,\r\n    CDBCassandraRequests, CDBControlPlaneRequests, CDBDataPlaneRequests, CDBDataPlaneRequests15M, CDBDataPlaneRequests5M, CDBGremlinRequests, CDBMongoRequests, CDBPartitionKeyRUConsumption, CDBPartitionKeyStatistics, CDBQueryRuntimeStatistics, CDBTableApiRequests\r\n| extend SourceTable = extract(@\"([^.]+)$\", 1, SourceTable)\r\n| extend ResourceId = trim_end(@\"/+\", tolower(coalesce(_ResourceId, ResourceId))), WorkspaceId = tostring(TenantId)\r\n| extend ResourceId = iff(ResourceId contains '/providers/microsoft.storage/storageaccounts/', replace_regex(ResourceId, @\"/(blob|file|queue|table)services/default$\", ''), ResourceId)\r\n| where isnotempty(ResourceId)\r\n| where strcat('/subscriptions/', tostring(split(ResourceId, '/')[2])) in~ ({parameterSubscription})\r\n| extend IsServer = ResourceId matches regex @\"/providers/microsoft\\.(compute/virtualmachines|hybridcompute/machines)/[^/]+$\"\r\n| extend ServerSecurityLog = case(SourceTable == 'SecurityEvent', 'Windows Security', SourceTable == 'Syslog' and Facility in~ ('auth','authpriv'), strcat('Linux ', tolower(Facility)), '')\r\n| where iff(IsServer, isnotempty(ServerSecurityLog), SourceTable !in ('SecurityEvent','Syslog'))\r\n| extend ProviderPath = split(extract(@\"/providers/(.+)$\", 1, ResourceId), '/')\r\n| extend ResourceType = case(array_length(ProviderPath) == 3, strcat(tostring(ProviderPath[0]), '/', tostring(ProviderPath[1])), array_length(ProviderPath) == 5, strcat(tostring(ProviderPath[0]), '/', tostring(ProviderPath[1]), '/', tostring(ProviderPath[3])), '')\r\n| where ResourceType in~ ({parameterResourceType})\r\n| distinct ResourceId);\r\nObserved\r\n| count\r\n| project value = strcat('#observed-count=', Count), label = 'Observed resource count'\r\n| union (Observed | project value = ResourceId, label = ResourceId)",
+                  "crossComponentResources": [
+                    "{parameterWorkspace}"
+                  ],
+                  "isHiddenWhenLocked": true,
+                  "typeSettings": {
+                    "additionalResourceOptions": [
+                      "value::all"
+                    ],
+                    "showDefault": false
+                  },
+                  "defaultValue": "value::all",
+                  "timeContextFromParameter": "parameterLookback",
+                  "queryType": 0,
+                  "resourceType": "microsoft.operationalinsights/workspaces"
+                }
+              ],
+              "style": "above",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces"
+            },
+            "name": "parametersObservedEvidence"
+          },
+          {
+            "type": 1,
+            "content": {
+              "json": "### 🧮 Coverage by Workload\r\n\r\nOne row per Defender workload plan, plus **All workloads**, using the same resources and evidence rules as the charts above. No expansion is needed.\r\n\r\n| Column | Meaning |\r\n|---|---|\r\n| **Total** | Supported resources returned for the selected scope; **All workloads** equals the chart total. |\r\n| **Logs observed / not observed** | Resources with or without qualifying records in the selected workspaces and lookback. |\r\n| **Plan enabled / disabled / unknown** | Mapped subscription pricing configuration. |\r\n| **Both** | Logs observed **and** plan enabled (Green). |\r\n| **Stopped** | Deallocated Azure VMs, a subset of Total; they cannot send new records. Arc machines are not counted. |\r\n\r\n> 🧪 **Capacity:** observed resource IDs are passed from Log Analytics to Resource Graph with their count. If the list arrives incomplete, only a **⚠️ All workloads** row is shown, with totals and plan counts but blank log columns, instead of understated log counts. About 5,000 observed resources were lab-tested successfully; larger lists fail visibly with **QueryTooLong**. Narrow subscriptions, resource types, workspaces, or lookback, and use the charts and grids below meanwhile.\r\n\r\n> ⚠️ Percentages are of Total. Not observed does not prove logging is disabled, and plan enabled does not verify resource protection."
+            },
+            "name": "WorkloadSummaryGuide",
+            "conditionalVisibility": {
+              "parameterName": "Documentation",
+              "comparison": "isEqualTo",
+              "value": "On"
+            }
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\r\n| where type in~ ({parameterResourceType})\r\n| where type in~ ('microsoft.compute/virtualmachines','microsoft.hybridcompute/machines','microsoft.apimanagement/service','microsoft.cognitiveservices/accounts','microsoft.containerregistry/registries','microsoft.containerservice/managedclusters','microsoft.kubernetes/connectedclusters','microsoft.dbformysql/flexibleservers','microsoft.dbforpostgresql/flexibleservers','microsoft.documentdb/databaseaccounts','microsoft.keyvault/vaults','microsoft.sql/managedinstances','microsoft.sql/managedinstances/databases','microsoft.sql/servers','microsoft.sql/servers/databases','microsoft.storage/storageaccounts','microsoft.web/sites','microsoft.web/sites/slots')\r\n| where type !~ 'microsoft.cognitiveservices/accounts' or kind in~ ('OpenAI','AIServices')\r\n| extend id = tolower(id), subscriptionId = tolower(subscriptionId), resourceGroup = strcat('/subscriptions/', tolower(subscriptionId), '/resourceGroups/', resourceGroup)\r\n| extend PlanKey = case(type in~ ('microsoft.compute/virtualmachines','microsoft.hybridcompute/machines'), 'virtualmachines', type =~ 'microsoft.storage/storageaccounts', 'storageaccounts', type =~ 'microsoft.keyvault/vaults', 'keyvaults', type startswith 'microsoft.web/', 'appservices', type in~ ('microsoft.containerregistry/registries','microsoft.containerservice/managedclusters','microsoft.kubernetes/connectedclusters'), 'containers', type startswith 'microsoft.sql/', 'sqlservers', type in~ ('microsoft.dbformysql/flexibleservers','microsoft.dbforpostgresql/flexibleservers'), 'opensourcerelationaldatabases', type =~ 'microsoft.documentdb/databaseaccounts', 'cosmosdbs', type =~ 'microsoft.apimanagement/service', 'api', 'ai')\r\n| extend DefenderPlan = case(PlanKey == 'virtualmachines', 'Servers', PlanKey == 'storageaccounts', 'Storage', PlanKey == 'keyvaults', 'Key Vault', PlanKey == 'appservices', 'App Service', PlanKey == 'containers', 'Containers', PlanKey == 'sqlservers', 'Azure SQL Databases', PlanKey == 'opensourcerelationaldatabases', 'Open-Source Relational Databases', PlanKey == 'cosmosdbs', 'Azure Cosmos DB', PlanKey == 'api', 'APIs', 'AI Services')\r\n| extend typeDisplayName = case(type =~ 'microsoft.compute/virtualmachines', 'Azure VM', type =~ 'microsoft.hybridcompute/machines', 'Arc-enabled server', type =~ 'microsoft.storage/storageaccounts', 'Storage account', type =~ 'microsoft.keyvault/vaults', 'Key Vault', type =~ 'microsoft.web/sites/slots', 'App Service slot', type =~ 'microsoft.web/sites' and kind contains 'functionapp', 'Function App', type =~ 'microsoft.web/sites' and kind contains 'workflowapp', 'Logic Apps Standard', type =~ 'microsoft.web/sites', 'App Service', type =~ 'microsoft.containerregistry/registries', 'Container Registry', type =~ 'microsoft.containerservice/managedclusters', 'AKS', type =~ 'microsoft.kubernetes/connectedclusters', 'Arc-enabled Kubernetes', type =~ 'microsoft.sql/servers', 'SQL server', type =~ 'microsoft.sql/servers/databases', 'SQL database', type =~ 'microsoft.sql/managedinstances', 'SQL Managed Instance', type =~ 'microsoft.sql/managedinstances/databases', 'SQL Managed Instance database', type =~ 'microsoft.dbformysql/flexibleservers', 'MySQL Flexible Server', type =~ 'microsoft.dbforpostgresql/flexibleservers', 'PostgreSQL Flexible Server', type =~ 'microsoft.documentdb/databaseaccounts', 'Cosmos DB', type =~ 'microsoft.apimanagement/service', 'API Management', 'AI Services / OpenAI')\r\n| extend Verification = case(PlanKey == 'virtualmachines', 'Verify Servers P1/P2, resource overrides and MDE onboarding separately; Windows SecurityEvent records or Linux auth/authpriv logs require AMA/DCR collection; confirm event origin when forwarding', PlanKey == 'storageaccounts', 'Check account overrides, Blob/Files applicability and optional scanning settings; Queue/Table logs do not establish Blob/Files visibility', PlanKey == 'api', 'Service-level logs only; verify eligible APIs, API onboarding and per-API logging', type =~ 'microsoft.containerregistry/registries', 'Registry audit logs only; verify image scanning separately; this is not Kubernetes runtime protection', PlanKey == 'containers', 'Verify cluster onboarding, sensor health and audit/workload collection separately; Arc audit collection is not equivalent to AKS', PlanKey == 'appservices', 'Verify hosting-model eligibility, including Functions, Logic Apps Standard and slots', PlanKey == 'sqlservers', 'Verify server/database protection overrides and SQL auditing; parent and database logs stay separate', PlanKey == 'cosmosdbs', 'Verify supported database API and account protection settings; request statistics alone are not auditing', PlanKey == 'opensourcerelationaldatabases', 'Verify database threat-protection and audit settings; server/slow-query logs alone do not prove auditing', PlanKey == 'ai', 'Verify supported models, text-token coverage and plan components; resource logs do not imply prompt/response capture', 'Verify resource applicability and protection configuration')\r\n| join kind=leftouter (\r\n    resourcecontainers\r\n    | where type == 'microsoft.resources/subscriptions'\r\n    | project subscriptionId = tolower(subscriptionId), subscriptionName = name\r\n) on subscriptionId\r\n| join kind=leftouter (\r\n    securityresources\r\n    | where type =~ 'microsoft.security/pricings'\r\n    | where tolower(id) == strcat('/subscriptions/', tolower(subscriptionId), '/providers/microsoft.security/pricings/', tolower(name))\r\n    | project subscriptionId = tolower(subscriptionId), PlanKey = tolower(name), PricingTier = tostring(properties.pricingTier), Subplan = tostring(properties.subPlan)\r\n) on subscriptionId, PlanKey\r\n| extend PlanState = case(PricingTier =~ 'Standard', 'Enabled', PricingTier =~ 'Free', 'Disabled', 'Unknown')\r\n| extend ObservedList = dynamic([{parameterObservedIds}])\r\n| extend Observed = array_index_of(ObservedList, id) >= 0, Stopped = type =~ 'microsoft.compute/virtualmachines' and tostring(properties.extended.instanceView.powerState.code) =~ 'PowerState/deallocated'\r\n| extend ObservedListed = array_length(ObservedList) - 1, ObservedTotal = tolong(extract('#observed-count=([0-9]+)', 1, tostring(ObservedList)))\r\n| mv-expand Workload = pack_array(DefenderPlan, 'All workloads') limit 2\r\n| extend Workload = tostring(Workload)\r\n| summarize Total = count(), LogsObserved = sum(iff(Observed, 1, 0)), PlanEnabled = sum(iff(PlanState == 'Enabled', 1, 0)), PlanDisabled = sum(iff(PlanState == 'Disabled', 1, 0)), PlanUnknown = sum(iff(PlanState == 'Unknown', 1, 0)), Both = sum(iff(Observed and PlanState == 'Enabled', 1, 0)), StoppedVMs = sum(iff(Stopped, 1, 0)), ObservedListed = max(ObservedListed), ObservedTotal = max(ObservedTotal) by Workload\r\n| extend LogsNotObserved = Total - LogsObserved, LogsPct = round(100.0 * LogsObserved / Total, 0), BothPct = round(100.0 * Both / Total, 0)\r\n| extend Stopped = iff(Workload in ('Servers', 'All workloads'), StoppedVMs, long(null)), IdsComplete = isnotnull(ObservedTotal) and ObservedListed >= ObservedTotal, SortKey = iff(Workload == 'All workloads', 1, 0)\r\n| where IdsComplete or Workload == 'All workloads'\r\n| extend Workload = iff(IdsComplete, Workload, '⚠️ All workloads - log counts unavailable; narrow the scope'), LogsObserved = iff(IdsComplete, LogsObserved, long(null)), LogsNotObserved = iff(IdsComplete, LogsNotObserved, long(null)), LogsPct = iff(IdsComplete, LogsPct, real(null)), Both = iff(IdsComplete, Both, long(null)), BothPct = iff(IdsComplete, BothPct, real(null))\r\n| project Workload, Total, LogsObserved, LogsNotObserved, LogsPct, PlanEnabled, PlanDisabled, PlanUnknown, Both, BothPct, Stopped, SortKey\r\n| order by SortKey asc, BothPct asc, Workload asc",
+              "size": 0,
+              "title": "Coverage by Defender workload (observed logs and subscription plans)",
+              "noDataMessage": "No supported resources returned for this scope. Coverage is not applicable; do not interpret an empty result as 100%.",
+              "showExportToExcel": true,
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{parameterSubscription}"
+              ],
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "LogsObserved",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "LogsNotObserved",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "LogsPct",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "palette": "redGreen",
+                      "min": 0,
+                      "max": 100
+                    },
+                    "numberFormat": {
+                      "unit": 1,
+                      "options": {
+                        "style": "decimal",
+                        "maximumFractionDigits": 0
+                      }
+                    }
+                  },
+                  {
+                    "columnMatch": "PlanEnabled",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "PlanDisabled",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "PlanUnknown",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "Both",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "palette": "green"
+                    }
+                  },
+                  {
+                    "columnMatch": "BothPct",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "palette": "redGreen",
+                      "min": 0,
+                      "max": 100
+                    },
+                    "numberFormat": {
+                      "unit": 1,
+                      "options": {
+                        "style": "decimal",
+                        "maximumFractionDigits": 0
+                      }
+                    }
+                  },
+                  {
+                    "columnMatch": "SortKey",
+                    "formatter": 5
+                  }
+                ],
+                "rowLimit": 10000,
+                "labelSettings": [
+                  {
+                    "columnId": "Total",
+                    "label": "Total"
+                  },
+                  {
+                    "columnId": "LogsObserved",
+                    "label": "Logs observed"
+                  },
+                  {
+                    "columnId": "LogsNotObserved",
+                    "label": "Logs not observed"
+                  },
+                  {
+                    "columnId": "LogsPct",
+                    "label": "Logs %"
+                  },
+                  {
+                    "columnId": "PlanEnabled",
+                    "label": "Plan enabled"
+                  },
+                  {
+                    "columnId": "PlanDisabled",
+                    "label": "Plan disabled"
+                  },
+                  {
+                    "columnId": "PlanUnknown",
+                    "label": "Plan unknown"
+                  },
+                  {
+                    "columnId": "Both",
+                    "label": "Both"
+                  },
+                  {
+                    "columnId": "BothPct",
+                    "label": "Both %"
+                  },
+                  {
+                    "columnId": "Stopped",
+                    "label": "Stopped (deallocated VMs)"
+                  }
+                ]
+              }
+            },
+            "name": "queryWorkloadSummary"
           },
           {
             "type": 3,
