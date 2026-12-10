@@ -76,7 +76,7 @@ The five companion tabs retain their own inventories and evidence checks. Heartb
 The workload tab presents these views in order:
 
 1. **Coverage statistics:** three donut charts showing **both logs and an enabled Defender plan**, **logs observed**, and **Defender subscription plan enabled**, each against the same assessed-asset total.
-2. **Coverage by workload:** one row per Defender workload plus **All workloads**, with total, logs observed/not observed, plan enabled/disabled/unknown, both signals, percentages, deallocated Azure VMs, and an observed-ID completeness status. No rows need expanding.
+2. **Coverage by workload:** one row per Defender workload plus **All workloads**, with total, logs observed/not observed, plan enabled/disabled/unknown, both signals, percentages, and deallocated Azure VMs. No rows need expanding.
 3. **Combined resource coverage:** resource-level log evidence alongside subscription configuration, with traffic-light status. Rows are grouped by log evidence, Defender plan, and subscription.
 4. **Resource log coverage:** a logs-only grid with sources, investigation signals, timestamps, record counts, workspaces, and diagnostic-settings navigation.
 5. **Defender subscription plans:** subscription configuration, including plan families not represented in the resource grid.
@@ -133,7 +133,7 @@ For example, a **Key Vault** with an enabled plan but no observed audit records 
 | No resources selected after import | Explicitly select the scope, allow parameter lookups to resolve, and retry or refresh the failed control. Review the successful result before interpreting coverage. |
 | Query errors, missing permissions, or partial results | Resolve the errors first. An empty typed source and fuzzy union tolerate absent tables, but not every execution or access failure. |
 | Truncated or unexpectedly small results | Narrow the scope. Grids have a 10,000-row limit; service limits and permission-scoped inventory can restrict results earlier. |
-| Workload summary shows **Incomplete** or **QueryTooLong** | Too many observed resource IDs were passed to Resource Graph. Narrow subscriptions, resource types, workspaces, or lookback. The charts and resource grids are unaffected. |
+| Workload summary shows only **⚠️ All workloads - log counts unavailable**, or **QueryTooLong** | Too many observed resource IDs were passed to Resource Graph. Narrow subscriptions, resource types, workspaces, or lookback. The charts and resource grids are unaffected. |
 | Basic/Auxiliary table restrictions | Check supported query scope and charges. Basic-only queries are limited to the past 30 days. |
 
 Diagnostic-setting and DCR configuration is **not inspected**. Other log destinations, Defender XDR hunting data, category completeness, and retention sufficiency are outside the evidence check. The workbook does not validate Defender for Cloud alert delivery to Sentinel. Resource Graph eventual consistency also applies.
@@ -164,7 +164,7 @@ Resource identity is matched using the **full normalized ARM ID**. Only Storage 
 
 The three charts reuse the inventory/log merge. Each resource contributes `Assets = 1`, grouped by `Both outcome`, `Log evidence`, or `Subscription plan`. The donut center shows the assessed total, not an extra slice. Detail-grid filtering does not change that denominator.
 
-The workload summary needs counting across both services, which workbook merges cannot do. A hidden parameter runs the same Log Analytics evidence predicates and returns the distinct observed resource IDs plus their exact count. A Resource Graph query reuses the same inventory, plan mapping, and pricing logic, matches those IDs by full resource ID, and counts per workload. The `arg()` cross-service path is deliberately avoided because it returns only the first 1,000 records and does not surface Resource Graph errors. If fewer IDs arrive than were counted, every row shows **Incomplete**. Lab testing on 3 December 2026 confirmed matching totals with the charts across lookback and resource-type changes, the Incomplete status, and about 5,000 observed IDs; 10,000 returned a visible `QueryTooLong` error.
+The workload summary needs counting across both services, which workbook merges cannot do. A hidden parameter runs the same Log Analytics evidence predicates and returns the distinct observed resource IDs plus their exact count. A Resource Graph query reuses the same inventory, plan mapping, and pricing logic, matches those IDs by full resource ID, and counts per workload. The `arg()` cross-service path is deliberately avoided because it returns only the first 1,000 records and does not surface Resource Graph errors. Workbook dropdown parameters are [documented](https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-limits#parameter-limits) to ignore items beyond 1,000. If fewer IDs arrive than were counted, the summary shows only the **All workloads** row with a warning: totals and plan counts remain, log-based columns are blank, and no understated log counts are shown. Lab testing on 3 December 2026 confirmed matching totals with the charts across lookback and resource-type changes, the incomplete-list detection, and about 5,000 observed IDs; 10,000 returned a visible `QueryTooLong` error.
 
 ### Supported workloads
 
